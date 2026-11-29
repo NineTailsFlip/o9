@@ -58,6 +58,7 @@ class RenderedNote(
     /** The note's own headings in order, for `[[#Heading]]` and the Contents list. */
     val headings: List<HeadingAnchor>,
     val blockIds: Map<String, View>,
+    val folds: List<Fold>,
 )
 
 /** Builds a note's reading view from its [Document]: one column of plain Android views on
@@ -71,6 +72,8 @@ class NoteRenderer(
     private val context: Context,
     private val textSp: Int,
     private val showProperties: Boolean,
+    /** Whether `[!kind]-` callouts start folded, as in Obsidian, or open. */
+    private val foldCallouts: Boolean,
     private val resolve: (LinkTarget.Note) -> String?,
     private val embeds: Map<String, Document>,
     private val titleOf: (String) -> String,
@@ -79,6 +82,7 @@ class NoteRenderer(
     private val targets = mutableListOf<Target>()
     private val headings = mutableListOf<HeadingAnchor>()
     private val blockIds = HashMap<String, View>()
+    private val folds = mutableListOf<Fold>()
     private val side = context.dp(Dimens.SIDE_PADDING_DP)
     private val screenWidth = context.resources.displayMetrics.widthPixels
 
@@ -111,7 +115,7 @@ class NoteRenderer(
         )
         if (showProperties && document.properties.isNotEmpty()) column.addView(properties(document.properties), spaced(8))
         renderBlocks(column, document.blocks, Tone(Ink.TEXT, textSp.toFloat()), depth = 0)
-        return RenderedNote(column, targets.toList(), headings.toList(), blockIds.toMap())
+        return RenderedNote(column, targets.toList(), headings.toList(), blockIds.toMap(), folds.toList())
     }
 
     private fun spaced(topDp: Int): LinearLayout.LayoutParams =
@@ -124,9 +128,9 @@ class NoteRenderer(
     }
 
     /** A TextView showing [sb], with its pending links turned into targets. */
-    private fun addText(parent: LinearLayout, sb: SpannableStringBuilder, pending: List<Pending>, tone: Tone, topDp: Int): TextView {
+    private fun addText(parent: LinearLayout, sb: SpannableStringBuilder, pending: List<Pending>, tone: Tone, topDp: Int, editable: Boolean = false): TextView {
         val view = textView(tone)
-        view.setText(sb, TextView.BufferType.SPANNABLE)
+        view.setText(sb, if (editable) TextView.BufferType.EDITABLE else TextView.BufferType.SPANNABLE)
         for (p in pending) targets += TextTarget(view, p.start, p.end, p.action)
         parent.addView(view, spaced(topDp))
         return view
@@ -273,12 +277,22 @@ class NoteRenderer(
     private fun callout(parent: LinearLayout, block: Block.Callout, tone: Tone, depth: Int, topDp: Int): View {
         val (color, icon) = calloutStyle(block.kind)
         return container(parent, color, (color and 0x00FFFFFF) or 0x1F000000, topDp) { column ->
-            val sb = SpannableStringBuilder("$icon ")
+            val foldable = block.fold != null && block.blocks.isNotEmpty()
+            // A foldable title starts with its ▸/▾, which Fold swaps in place.
+            val sb = SpannableStringBuilder(if (foldable) "▸ $icon " else "$icon ")
             val pending = mutableListOf<Pending>()
             append(sb, block.title, pending, tone)
-            val title = addText(column, sb, pending, tone.copy(color = color), 0)
+            val foldTarget = targets.size
+            val title = addText(column, sb, pending, tone.copy(color = color), 0, editable = foldable)
             title.setTypeface(title.typeface, Typeface.BOLD)
-            renderBlocks(column, block.blocks, tone, depth)
+            val body = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+            column.addView(body)
+            renderBlocks(body, block.blocks, tone, depth)
+            if (foldable) {
+                val fold = Fold(title, body, open = block.fold == '+' || !foldCallouts)
+                folds += fold
+                targets.add(foldTarget, TextTarget(title, 0, sb.length, Action.Toggle(fold)))
+            }
         }
     }
 

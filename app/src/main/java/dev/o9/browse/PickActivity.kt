@@ -104,7 +104,7 @@ class PickActivity : NineActivity() {
                 val top = levels.minOrNull() ?: 1
                 title.text = "Contents"
                 rows = titles.mapIndexed { i, t ->
-                    Row("  ".repeat((levels.getOrElse(i) { top } - top).coerceAtLeast(0)) + t, "", Row.Kind.HEADING, t, i)
+                    Row(t, "", Row.Kind.HEADING, t, i, indent = (levels.getOrElse(i) { top } - top).coerceAtLeast(0))
                 }
             }
             MODE_BACKLINKS -> {

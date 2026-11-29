@@ -48,14 +48,26 @@ object Search {
         return null
     }
 
-    /** One line around the first match, without Markdown's line structure. */
+    /** One line around the first match, as text: no Markdown line structure, wikilinks as their
+     *  label, without the backticks, stars, bars and quote marks around it. */
     fun snippet(text: String, word: String): String {
         val at = text.indexOf(word, ignoreCase = true).coerceAtLeast(0)
-        val start = (at - SNIPPET_BEFORE).coerceAtLeast(0)
-        val end = (start + SNIPPET_LENGTH).coerceAtMost(text.length)
-        val body = text.substring(start, end).replace(Regex("\\s+"), " ").trim()
-        return (if (start > 0) "…" else "") + body + (if (end < text.length) "…" else "")
+        val windowStart = (at - SNIPPET_BEFORE * 3).coerceAtLeast(0)
+        val windowEnd = (at + SNIPPET_LENGTH * 2).coerceAtMost(text.length)
+        val clean = plain(text.substring(windowStart, windowEnd))
+        val cleanAt = clean.indexOf(word, ignoreCase = true).coerceAtLeast(0)
+        val start = (cleanAt - SNIPPET_BEFORE).coerceAtLeast(0)
+        val end = (start + SNIPPET_LENGTH).coerceAtMost(clean.length)
+        val body = clean.substring(start, end).trim()
+        return (if (windowStart > 0 || start > 0) "…" else "") + body + (if (windowEnd < text.length || end < clean.length) "…" else "")
     }
+
+    private val CALLOUT = Regex("\\[![^\\]]*\\][+-]?")
+    private val WIKILINK = Regex("!?\\[\\[(?:[^\\]|]*\\|)?([^\\]]*)\\]\\]")
+    private val MARKUP = Regex("[`*=>|#\\[\\]]+|^\\s*[-+]\\s", RegexOption.MULTILINE)
+
+    fun plain(markdown: String): String =
+        markdown.replace(CALLOUT, " ").replace(WIKILINK, "$1").replace(MARKUP, " ").replace(Regex("\\s+"), " ")
 
     fun normalize(s: String): String =
         Normalizer.normalize(s, Normalizer.Form.NFD).replace(Regex("\\p{Mn}+"), "").lowercase()

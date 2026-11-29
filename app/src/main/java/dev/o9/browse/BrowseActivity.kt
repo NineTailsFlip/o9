@@ -259,8 +259,7 @@ class BrowseActivity : NineActivity() {
         hintBar.setText(
             when {
                 query.isNotEmpty() -> "ok open · back clear"
-                folder.isNotEmpty() -> "ok open · type to search · # tags · * menu · back"
-                else -> "ok open · type to search · # tags · * menu"
+                else -> "ok open · 2-9 search · # tags · * menu"
             },
         )
     }
@@ -293,6 +292,15 @@ class BrowseActivity : NineActivity() {
         }
         return super.dispatchKeyEvent(event)
     }
+
+    /** Back is this screen's own (dispatchKeyEvent, on the press). Left to Activity's default, its
+     *  release finished the screen even when the press had only cleared the search — confirmed
+     *  on the phone. Not handling the press is what tells [SearchField.handleBack] no one did. */
+    override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean =
+        if (keyCode == KeyEvent.KEYCODE_BACK) false else super.onKeyDown(keyCode, event)
+
+    override fun onKeyUp(keyCode: Int, event: KeyEvent): Boolean =
+        if (keyCode == KeyEvent.KEYCODE_BACK) true else super.onKeyUp(keyCode, event)
 
     private fun handleReservedKeyDown(keyCode: Int, repeatCount: Int) {
         when (keyCode) {

@@ -54,6 +54,7 @@ class ReaderActivity : NineActivity() {
     private var loadToken = 0
     private var textSize = Prefs.DEFAULT_TEXT_SIZE
     private var showProperties = true
+    private var foldCallouts = true
 
     private lateinit var scrollView: ScrollView
     private lateinit var status: TextView
@@ -69,6 +70,7 @@ class ReaderActivity : NineActivity() {
         super.onCreate(savedInstanceState)
         textSize = Prefs.textSize(this)
         showProperties = Prefs.showProperties(this)
+        foldCallouts = Prefs.foldCallouts(this)
 
         scrollView = ScrollView(this).apply {
             isFocusable = false
@@ -126,9 +128,10 @@ class ReaderActivity : NineActivity() {
     override fun onResume() {
         super.onResume()
         VaultStore.ensureFresh(this)
-        if (Prefs.textSize(this) != textSize || Prefs.showProperties(this) != showProperties) {
+        if (Prefs.textSize(this) != textSize || Prefs.showProperties(this) != showProperties || Prefs.foldCallouts(this) != foldCallouts) {
             textSize = Prefs.textSize(this)
             showProperties = Prefs.showProperties(this)
+            foldCallouts = Prefs.foldCallouts(this)
             current?.scrollY = scrollView.scrollY
             load()
         }
@@ -215,6 +218,7 @@ class ReaderActivity : NineActivity() {
             this,
             textSize,
             showProperties,
+            foldCallouts,
             resolve = { target -> resolve(vault, target, entry.path) },
             embeds = prepared.embeds,
             titleOf = vault::titleOf,
@@ -253,7 +257,7 @@ class ReaderActivity : NineActivity() {
     private fun onScrolled() {
         val note = rendered ?: return
         val target = note.targets.getOrNull(selected) ?: return
-        if (!isOnScreen(target)) select(-1)
+        if (!target.isShown() || !isOnScreen(target)) select(-1)
     }
 
     private fun isOnScreen(target: Target): Boolean {
@@ -270,19 +274,23 @@ class ReaderActivity : NineActivity() {
      *  Up/Down, so Left/Right never fly through a long note. */
     private fun moveTarget(direction: Int) {
         val note = rendered ?: return
-        val targets = note.targets
-        if (targets.isEmpty()) return
+        val all = note.targets
+        // Indices of the targets not hidden in a folded callout, in document order.
+        val shown = all.indices.filter { all[it].isShown() }
+        if (shown.isEmpty()) return
         val content = note.content
         val viewTop = scrollView.scrollY
         val viewBottom = viewTop + scrollView.height
-        val candidate = if (selected in targets.indices && isOnScreen(targets[selected])) {
-            selected + direction
+        val at = shown.indexOf(selected)
+        val position = if (at >= 0 && isOnScreen(all[selected])) {
+            at + direction
         } else if (direction > 0) {
-            targets.indexOfFirst { it.bottom(content) > viewTop }
+            shown.indexOfFirst { all[it].bottom(content) > viewTop }
         } else {
-            targets.indexOfLast { it.top(content) < viewBottom }
+            shown.indexOfLast { all[it].top(content) < viewBottom }
         }
-        val target = targets.getOrNull(candidate) ?: return
+        val candidate = shown.getOrNull(position) ?: return
+        val target = all[candidate]
         val top = target.top(content)
         val bottom = target.bottom(content)
         val reach = scrollView.height / 2
@@ -347,6 +355,10 @@ class ReaderActivity : NineActivity() {
             is Action.Follow -> follow(action.target)
             is Action.Tag -> openTag(action.name)
             is Action.OpenFile -> openFile(action.path)
+            is Action.Toggle -> {
+                action.fold.set(!action.fold.isOpen)
+                updateHint()
+            }
         }
     }
 
@@ -498,6 +510,8 @@ class ReaderActivity : NineActivity() {
     private fun updateHint() {
         hintBar.setText(
             when {
+                (rendered?.targets?.getOrNull(selected)?.action as? Action.Toggle)?.fold?.isOpen == true -> "ok fold · ‹ › links · * menu · back"
+                rendered?.targets?.getOrNull(selected)?.action is Action.Toggle -> "ok show · ‹ › links · * menu · back"
                 selected >= 0 -> "ok open · ‹ › links · * menu · back"
                 rendered?.targets?.isNotEmpty() == true -> "‹ › links · # contents · * menu · back"
                 else -> "# contents · * menu · back"
@@ -541,6 +555,17 @@ class ReaderActivity : NineActivity() {
             }
         }
         if (rendered?.headings?.isNotEmpty() == true) items += MenuItem("Contents") { openContents() }
+        val folds = rendered?.folds.orEmpty()
+        if (folds.isNotEmpty()) {
+            items += if (folds.any { !it.isOpen }) {
+                MenuItem("Open all folded (${folds.count { !it.isOpen }})") { folds.forEach { it.set(true) } }
+            } else {
+                MenuItem("Fold all (${folds.size})") {
+                    folds.forEach { it.set(false) }
+                    select(-1)
+                }
+            }
+        }
         items += MenuItem("Top of the note") { scrollView.scrollTo(0, 0) }
         items += MenuItem("Browse the vault") { openVault() }
         items += MenuItem("Reload") {

@@ -41,8 +41,15 @@ class SettingsActivity : NineSettingsActivity() {
                 label = "Properties",
                 get = { Prefs.showProperties(this@SettingsActivity) },
                 set = { Prefs.setShowProperties(this@SettingsActivity, it) },
-                on = "shown above the note",
+                on = "shown",
                 off = "hidden",
+            )
+            toggle(
+                label = "Folded callouts",
+                get = { Prefs.foldCallouts(this@SettingsActivity) },
+                set = { Prefs.setFoldCallouts(this@SettingsActivity, it) },
+                on = "closed",
+                off = "open",
             )
         }
         updatesSection(screen, this, ::refresh)

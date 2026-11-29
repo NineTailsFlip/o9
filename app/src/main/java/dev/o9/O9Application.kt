@@ -37,7 +37,8 @@ private val o9App = NineApp(
                 from three letters on, by text.
 
                 A note reads as in Obsidian: headings, emphasis, lists and tasks, quotes and
-                callouts, code, tables, pictures and embedded notes. Up and Down scroll; Left
+                callouts, code, tables, pictures and embedded notes. Foldable callouts stay
+                folded, so an answer stays hidden until OK opens it. Up and Down scroll; Left
                 and Right select the links, tags and pictures on screen, and OK follows one —
                 to another note, a heading, a web page. Back returns the way you came.
 
@@ -57,7 +58,7 @@ private val o9App = NineApp(
                 KeyHelp("— Note —", ""),
                 KeyHelp("Up / Down", "Scroll."),
                 KeyHelp("Left / Right", "Select the previous/next link, tag or picture."),
-                KeyHelp("OK", "Follow the link: a note, a heading, a web page; a tag lists its notes; a picture opens."),
+                KeyHelp("OK", "Follow the link: a note, a heading, a web page; a tag lists its notes; a picture opens; a folded callout opens or folds."),
                 KeyHelp("2 / 8", "Page up/down."),
                 KeyHelp("1 / 7", "Top/end of the note."),
                 KeyHelp("#", "Contents: jump to a heading."),

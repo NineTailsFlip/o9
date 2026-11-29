@@ -21,9 +21,11 @@ ever changed. O9 is not made by or affiliated with Obsidian.
 - The vault's folders and notes, folders first. Hidden folders (`.obsidian`, `.trash`) are skipped.
 - T9 search by note name and alias, and by text from three letters.
 - Notes render as in Obsidian's reading view: headings, bold, italic, strikethrough, highlight,
-  inline code and code blocks, quotes, callouts (`> [!note]`, all types, foldable ones shown
-  open), bullet, numbered and task lists, tables (a grid when it fits, one record per row when
-  it doesn't), rules, `%%comments%%` hidden, frontmatter shown compactly or hidden.
+  inline code and code blocks, quotes, callouts (`> [!note]`, all types), bullet, numbered and
+  task lists, tables (a grid when it fits, one record per row when it doesn't), rules,
+  `%%comments%%` hidden, frontmatter shown compactly or hidden.
+- Foldable callouts (`> [!question]-`) stay folded until OK opens them, as in Obsidian, so a
+  "check yourself" answer stays hidden until you ask for it. The `*` menu opens or folds them all.
 - Links as Obsidian resolves them: `[[Note]]`, `[[Note|alias]]`, `[[Note#Heading]]`,
   `[[Note#^block]]`, `[[#Heading]]`, Markdown links to notes, `obsidian://open` links, and web
   links, which open in the browser. Names match case-insensitively in any folder; when several
@@ -48,7 +50,7 @@ turns the check off or runs it now.
 |---|---|---|
 | Up / Down | Move | Scroll |
 | Left / Right | Page up / down | Previous / next link, tag or picture on screen |
-| OK | Open | Follow the selected link |
+| OK | Open | Follow the selected link; open or fold a callout |
 | 2–9 | Search (T9) | `2`/`8` page, `1`/`7` top/end |
 | `#` | All tags | Contents (headings) |
 | `0` | — | The note's folder |

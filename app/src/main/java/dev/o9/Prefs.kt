@@ -10,6 +10,7 @@ object Prefs {
     private const val KEY_VAULT_URI = "vault_uri"
     private const val KEY_TEXT_SIZE = "text_size"
     private const val KEY_SHOW_PROPERTIES = "show_properties"
+    private const val KEY_FOLD_CALLOUTS = "fold_callouts"
 
     const val DEFAULT_TEXT_SIZE = 16
     const val MIN_TEXT_SIZE = 12
@@ -33,5 +34,13 @@ object Prefs {
 
     fun setShowProperties(context: Context, value: Boolean) {
         NinePrefs.of(context).edit().putBoolean(KEY_SHOW_PROPERTIES, value).apply()
+    }
+
+    /** `> [!question]-` callouts start folded, as in Obsidian: "check yourself" answers stay
+     *  hidden until OK opens them. */
+    fun foldCallouts(context: Context): Boolean = NinePrefs.of(context).getBoolean(KEY_FOLD_CALLOUTS, true)
+
+    fun setFoldCallouts(context: Context, value: Boolean) {
+        NinePrefs.of(context).edit().putBoolean(KEY_FOLD_CALLOUTS, value).apply()
     }
 }

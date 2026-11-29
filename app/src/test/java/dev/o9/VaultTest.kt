@@ -144,4 +144,10 @@ class VaultTest {
     fun naturalOrder() {
         assertEquals(listOf("2 b", "10 a", "Apple", "banana"), listOf("banana", "10 a", "Apple", "2 b").sortedWith(NaturalOrder))
     }
+
+    @Test
+    fun snippetsAreText() {
+        val text = "| `mock` | [[08.2 Mockito|Mockito]] |\n> [!tip]- **Важно:** мок — это заменитель"
+        assertEquals("mock Mockito Важно: мок — это заменитель", Search.snippet(text, "mock"))
+    }
 }

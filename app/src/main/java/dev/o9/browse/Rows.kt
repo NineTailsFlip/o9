@@ -14,11 +14,12 @@ import life.furrer.nine.core.ui.dp
 
 /** One row of a list: a title, and under it a dim line (a folder, a count, where the search
  *  matched). Selected, the title is white and underlined, as everywhere in the suite. */
-data class Row(val title: String, val meta: String, val kind: Kind, val value: String, val index: Int = -1) {
+data class Row(val title: String, val meta: String, val kind: Kind, val value: String, val index: Int = -1, val indent: Int = 0) {
     enum class Kind { FOLDER, NOTE, TAG, HEADING, PARENT }
 }
 
 const val ROW_HEIGHT_DP = 50
+private const val INDENT_DP = 14
 
 class RowView(context: Context) : LinearLayout(context) {
     private val title = TextView(context)
@@ -53,6 +54,8 @@ class RowView(context: Context) : LinearLayout(context) {
             Row.Kind.TAG -> "#${row.title}"
             else -> row.title
         }
+        // Indented by padding, not spaces, so the selection's underline starts at the text.
+        title.setPadding(context.dp(INDENT_DP) * row.indent, 0, 0, 0)
         meta.text = row.meta
         meta.visibility = if (row.meta.isEmpty()) GONE else VISIBLE
         title.setTextColor(if (selected) Color.WHITE else Palette.GRAY_DIM)
