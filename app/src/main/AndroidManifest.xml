@@ -12,6 +12,10 @@
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules">
 
+        <!-- O9 doesn't update itself: the phone's Settings → Updates installs new releases of
+             this repository. -->
+        <meta-data android:name="nine.update.repo" android:value="NineTailsFlip/o9" />
+
         <!-- The launcher entry: the vault's folders and notes, and search. -->
         <activity
             android:name=".browse.BrowseActivity"

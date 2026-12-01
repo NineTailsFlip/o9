@@ -4,7 +4,6 @@ import android.content.Intent
 import android.view.KeyEvent
 import dev.o9.vault.VaultPicker
 import dev.o9.vault.VaultStore
-import io.github.ninetailsflip.update.updatesSection
 import life.furrer.nine.core.NineSurface
 import life.furrer.nine.core.settings.NineSettingsActivity
 import life.furrer.nine.core.settings.SettingsScreen
@@ -52,7 +51,6 @@ class SettingsActivity : NineSettingsActivity() {
                 off = "open",
             )
         }
-        updatesSection(screen, this, ::refresh)
     }
 
     private val vaultListener: () -> Unit = { refresh() }

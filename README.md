@@ -36,13 +36,13 @@ ever changed. O9 is not made by or affiliated with Obsidian.
 - `#tags` (and the frontmatter's) list the notes carrying them, nested tags included.
 - Backlinks: "Linked from" lists every note linking to the one you read.
 - A history: Back returns through every note and heading you followed, scrolled where you were.
-- Updates from GitHub Releases.
+- Updates from GitHub Releases, through the phone's Settings → Updates.
 
 ## Installation
 
 Download the APK from [Releases](https://github.com/NineTailsFlip/o9/releases/latest) and
-install it. After that O9 checks for a new release once a day and offers it. Settings → Updates
-turns the check off or runs it now.
+install it. O9 doesn't check for updates itself: the phone's Settings → Updates lists new
+releases of every Nine app and installs them.
 
 ## Usage
 
@@ -85,7 +85,7 @@ Releases are built by GitHub Actions from a `v<versionName>` tag — see
 | `app/src/main/java/dev/o9/vault` | The vault: reading it through the Storage Access Framework, the index and its cache, link resolution, tags, backlinks, search |
 | `app/src/main/java/dev/o9/read` | The reading view: rendering a note to views, links and their selection, the reader screen |
 | `app/src/main/java/dev/o9/browse` | The vault browser, search and the lists (contents, backlinks, tags) |
-| `nine-core/` | Git submodule: [nine-core](https://github.com/NineTailsFlip/nine-core) — the Nine suite's `core/` and `update/`. After a change there: `git -C nine-core pull` and commit the pointer |
+| `nine-core/` | Git submodule: [nine-core](https://github.com/NineTailsFlip/nine-core) — the Nine suite's `core/` and `update/` (the look chosen in the phone's first-time setup). After a change there: `git -C nine-core pull` and commit the pointer |
 
 ## Requirements and limitations
 
